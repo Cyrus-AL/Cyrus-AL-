@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07152d">
+  <title>سایروس AL | دستیار هوشمند ابوذر</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07152d;--panel:#0d2142;--gold:#e8c46b;--muted:#a9bad3;--line:#244269}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#15396b 0,#07152d 55%);color:#f5f7fb;font-family:Tahoma,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+    header{padding:22px 18px;text-align:center;border-bottom:1px solid #244269;background:#07152dcc}
+    .crown{font-size:30px;color:var(--gold)}h1{font-size:24px;margin:5px 0;color:var(--gold)}header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    main{width:min(900px,100%);margin:0 auto;flex:1;display:flex;flex-direction:column;padding:18px;gap:14px}
+    #welcome{background:linear-gradient(145deg,#102b52,#0b1d39);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;color:#dce8fa}
+    #welcome strong{color:var(--gold)}#chat{display:flex;flex-direction:column;gap:12px;padding-bottom:10px}
+    .msg{max-width:88%;padding:13px 15px;border-radius:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+    .user{align-self:flex-start;background:#183b68;border:1px solid #315985}.assistant{align-self:flex-end;background:#102542;border:1px solid #294567}
+    .composer{position:sticky;bottom:0;padding:12px;background:#07152dee;border:1px solid var(--line);border-radius:18px;display:flex;gap:10px}
+    textarea{flex:1;resize:none;min-height:48px;max-height:140px;border:0;outline:0;background:transparent;color:white;font:inherit;line-height:1.7}
+    button{border:0;border-radius:12px;background:linear-gradient(135deg,#f0d486,#c89a3b);color:#14233a;font-weight:bold;padding:0 20px;font:inherit;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#8196b4;font-size:11px;padding:4px}
+  </style>
+</head>
+<body>
+  <header><div class="crown">♛</div><h1>سایروس AL</h1><p>دستیار هوشمند ابوذر افسانه‌ای</p></header>
+  <main>
+    <section id="welcome">سلام ابوذر! من <strong>سایروس</strong> هستم. سوالت را بنویس تا با هم شروع کنیم. ✨</section>
+    <section id="chat" aria-live="polite"></section>
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="پیامت را برای سایروس بنویس..." aria-label="پیام"></textarea>
+      <button id="send" type="submit">ارسال</button>
+    </form>
+    <div class="foot">سازنده: ABOUZAR · نسخهٔ آزمایشی</div>
+  </main>
+<script>
+const form=document.getElementById('form'),input=document.getElementById('input'),chat=document.getElementById('chat'),send=document.getElementById('send');
+const history=[];
+function addMessage(role,text){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;chat.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});return el}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const message=input.value.trim();if(!message)return;
+ input.value='';addMessage('user',message);history.push({role:'user',content:message});send.disabled=true;send.textContent='...';
+ const pending=addMessage('assistant','در حال فکر کردن…');
+ try{
+  const response=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرویس هوش مصنوعی برقرار نشد.');
+  pending.textContent=data.reply;history.push({role:'assistant',content:data.reply});
+ }catch(err){pending.textContent='خطا: '+err.message;history.pop();}
+ finally{send.disabled=false;send.textContent='ارسال';input.focus();}
+});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+</script>
+</body>
+</html>
