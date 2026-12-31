@@ -4,7 +4,7 @@ export default async (req) => {
       status: 405, headers: { "Content-Type": "application/json; charset=utf-8", "Allow": "POST" }
     });
   }
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = Netlify.env.get("OPENAI_API_KEY");
   if (!apiKey) {
     return new Response(JSON.stringify({ error: "کلید هوش مصنوعی روی میزبان تنظیم نشده است." }), {
       status: 503, headers: { "Content-Type": "application/json; charset=utf-8" }
