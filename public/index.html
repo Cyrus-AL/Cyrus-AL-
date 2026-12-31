@@ -4,50 +4,114 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07152d">
+  <meta name="description" content="سایروس AL؛ دستیار هوشمند فارسی‌زبان ابوذر">
   <title>سایروس AL | دستیار هوشمند ابوذر</title>
   <style>
     :root{color-scheme:dark;--bg:#07152d;--panel:#0d2142;--gold:#e8c46b;--muted:#a9bad3;--line:#244269}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#15396b 0,#07152d 55%);color:#f5f7fb;font-family:Tahoma,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-    header{padding:22px 18px;text-align:center;border-bottom:1px solid #244269;background:#07152dcc}
-    .crown{font-size:30px;color:var(--gold)}h1{font-size:24px;margin:5px 0;color:var(--gold)}header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at top,#15396b 0,#07152d 58%);color:#f5f7fb;font-family:Tahoma,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+    header{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#07152dcc}
+    .crown{font-size:30px;color:var(--gold)}
+    h1{font-size:24px;margin:5px 0;color:var(--gold)}
+    header p{margin:6px 0 0;color:var(--muted);font-size:13px}
     main{width:min(900px,100%);margin:0 auto;flex:1;display:flex;flex-direction:column;padding:18px;gap:14px}
-    #welcome{background:linear-gradient(145deg,#102b52,#0b1d39);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;color:#dce8fa}
-    #welcome strong{color:var(--gold)}#chat{display:flex;flex-direction:column;gap:12px;padding-bottom:10px}
+    #welcome{background:linear-gradient(145deg,#102b52,#0b1d39);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;color:#dce8fa;line-height:1.9}
+    #welcome strong{color:var(--gold)}
+    #chat{display:flex;flex-direction:column;gap:12px;padding-bottom:10px}
     .msg{max-width:88%;padding:13px 15px;border-radius:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
-    .user{align-self:flex-start;background:#183b68;border:1px solid #315985}.assistant{align-self:flex-end;background:#102542;border:1px solid #294567}
-    .composer{position:sticky;bottom:0;padding:12px;background:#07152dee;border:1px solid var(--line);border-radius:18px;display:flex;gap:10px}
-    textarea{flex:1;resize:none;min-height:48px;max-height:140px;border:0;outline:0;background:transparent;color:white;font:inherit;line-height:1.7}
-    button{border:0;border-radius:12px;background:linear-gradient(135deg,#f0d486,#c89a3b);color:#14233a;font-weight:bold;padding:0 20px;font:inherit;cursor:pointer}
-    button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#8196b4;font-size:11px;padding:4px}
+    .user{align-self:flex-start;background:#183b68;border:1px solid #315985}
+    .assistant{align-self:flex-end;background:#102542;border:1px solid #294567}
+    .error{border-color:#a65a5a;color:#ffd4d4}
+    .composer{position:sticky;bottom:0;padding:12px;background:#07152dee;border:1px solid var(--line);border-radius:18px;display:flex;gap:10px;align-items:flex-end}
+    textarea{flex:1;resize:none;min-height:48px;max-height:140px;border:0;outline:0;background:transparent;color:white;font:inherit;line-height:1.7;padding:8px}
+    textarea::placeholder{color:#91a6c4}
+    button{border:0;border-radius:12px;background:linear-gradient(135deg,#f0d486,#c89a3b);color:#14233a;font-weight:bold;padding:11px 20px;font:inherit;cursor:pointer;white-space:nowrap}
+    button:disabled{opacity:.55;cursor:wait}
+    .tools{display:flex;justify-content:flex-start}
+    .quiet{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 12px;font-size:12px}
+    .foot{text-align:center;color:#8196b4;font-size:11px;padding:4px}
+    @media(max-width:520px){main{padding:12px}.msg{max-width:94%}.composer{padding:8px;gap:6px}button{padding:10px 13px}}
   </style>
 </head>
 <body>
-  <header><div class="crown">♛</div><h1>سایروس AL</h1><p>دستیار هوشمند ابوذر افسانه‌ای</p></header>
+  <header><div class="crown" aria-hidden="true">♛</div><h1>سایروس AL</h1><p>دستیار هوشمند ابوذر افسانه‌ای</p></header>
   <main>
     <section id="welcome">سلام ابوذر! من <strong>سایروس</strong> هستم. سوالت را بنویس تا با هم شروع کنیم. ✨</section>
-    <section id="chat" aria-live="polite"></section>
+    <div class="tools"><button class="quiet" id="clear" type="button">گفت‌وگوی جدید</button></div>
+    <section id="chat" aria-live="polite" aria-label="گفت‌وگو"></section>
     <form class="composer" id="form">
-      <textarea id="input" rows="1" placeholder="پیامت را برای سایروس بنویس..." aria-label="پیام"></textarea>
+      <textarea id="input" rows="1" maxlength="6000" placeholder="پیامت را برای سایروس بنویس..." aria-label="پیام"></textarea>
       <button id="send" type="submit">ارسال</button>
     </form>
     <div class="foot">سازنده: ABOUZAR · نسخهٔ آزمایشی</div>
   </main>
 <script>
-const form=document.getElementById('form'),input=document.getElementById('input'),chat=document.getElementById('chat'),send=document.getElementById('send');
-const history=[];
-function addMessage(role,text){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;chat.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});return el}
+const form=document.getElementById('form');
+const input=document.getElementById('input');
+const chat=document.getElementById('chat');
+const send=document.getElementById('send');
+const clear=document.getElementById('clear');
+let history=[];
+let busy=false;
+
+function addMessage(role,text,extraClass=''){
+  const el=document.createElement('div');
+  el.className='msg '+role+(extraClass?' '+extraClass:'');
+  el.textContent=text;
+  chat.appendChild(el);
+  el.scrollIntoView({behavior:'smooth',block:'end'});
+  return el;
+}
+function setBusy(value){
+  busy=value;
+  send.disabled=value;
+  input.disabled=value;
+  clear.disabled=value;
+  send.textContent=value?'...':'ارسال';
+}
 form.addEventListener('submit',async e=>{
- e.preventDefault();const message=input.value.trim();if(!message)return;
- input.value='';addMessage('user',message);history.push({role:'user',content:message});send.disabled=true;send.textContent='...';
- const pending=addMessage('assistant','در حال فکر کردن…');
- try{
-  const response=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرویس هوش مصنوعی برقرار نشد.');
-  pending.textContent=data.reply;history.push({role:'assistant',content:data.reply});
- }catch(err){pending.textContent='خطا: '+err.message;history.pop();}
- finally{send.disabled=false;send.textContent='ارسال';input.focus();}
+  e.preventDefault();
+  const message=input.value.trim();
+  if(!message||busy)return;
+  input.value='';
+  addMessage('user',message);
+  history.push({role:'user',content:message});
+  setBusy(true);
+  const pending=addMessage('assistant','در حال فکر کردن…');
+  try{
+    const response=await fetch('/.netlify/functions/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:history})
+    });
+    let data={};
+    try{data=await response.json()}catch{}
+    if(!response.ok)throw new Error(data.error||'ارتباط با سرویس هوش مصنوعی برقرار نشد.');
+    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('پاسخ معتبری دریافت نشد.');
+    pending.textContent=data.reply;
+    history.push({role:'assistant',content:data.reply});
+  }catch(err){
+    pending.textContent='پیام ارسال نشد: '+(err.message||'خطای ارتباطی');
+    pending.classList.add('error');
+    history.pop();
+  }finally{
+    setBusy(false);
+    input.focus();
+  }
 });
-input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+clear.addEventListener('click',()=>{
+  if(busy)return;
+  history=[];
+  chat.replaceChildren();
+  input.value='';
+  input.focus();
+});
+input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
 </script>
 </body>
 </html>
